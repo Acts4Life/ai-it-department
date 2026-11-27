@@ -1,0 +1,41 @@
+collected: 2026-03-10 07:00:04 -05:00
+
+=== app-server uptime ===
+ 07:00:04 up 23 days,  4:12,  0 users,  load average: 0.84, 0.71, 0.66
+
+=== app-server memory ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       5.1Gi       312Mi       41Mi       2.2Gi       2.3Gi
+Swap:          4.0Gi       1.1Gi       2.9Gi
+
+=== app-server disk ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       457G   41G  393G  10% /
+
+=== app-server docker containers ===
+homeassistant|ghcr.io/home-assistant/home-assistant:2026.3|Up 23 days
+n8n|n8nio/n8n:latest|Up 23 days
+matter-server|ghcr.io/home-assistant-libs/python-matter-server:stable|Up 23 days
+status-board|python:3.12-slim|Up 2 hours
+
+=== vm-host uptime ===
+ 07:00:05 up 41 days,  1:03,  0 users,  load average: 0.22, 0.25, 0.20
+
+=== vm-host memory ===
+               total        used        free      shared  buff/cache   available
+Mem:            23Gi        15Gi       1.9Gi       128Mi       6.4Gi       7.9Gi
+Swap:          8.0Gi          0B       8.0Gi
+
+=== vm-host disk ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mapper/pve-root   94G   12G   78G  14% /
+
+=== vm-host proxmox node ===
+pve 9.1; cpu 4% of 12 threads; memory 15.2/23.4 GB; root disk 11.8/93.9 GB; uptime 41.0 days; load 0.22 0.25 0.20
+
+=== vm-host guests ===
+vm 100 automation-vm running mem 9.8/14.0 GB
+
+=== vm-host storage ===
+local (dir) 11.8/93.9 GB used, active=1
+local-lvm (lvmthin) 61.2/350.0 GB used, active=1

@@ -1,0 +1,16 @@
+# secrets and local settings
+.env
+config.json
+
+# generated output
+feeds/out/
+logs/
+*.log
+daily-report/data/
+daily-report/notes/
+handoff/state.json
+hiring/reporting-lines-*.json
+chat/bridge-state.json
+ops/backups/
+ops/paperclip-src/
+__pycache__/

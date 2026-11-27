@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the AI IT department daily health report at 07:00
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+# run late if the machine was off at 07:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

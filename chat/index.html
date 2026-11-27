@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk to the team</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c1f24;--mut:#6b7280;--me:#2563eb;--bot:#e8eaee;--line:#d9dce2}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaee;--mut:#9aa1ad;--me:#3b6fe0;--bot:#2a2e36;--line:#343944}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;height:100vh}
+header{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card);align-items:center}
+select,button,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{background:var(--me);color:#fff;border:0;padding:8px 14px;cursor:pointer}button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.me{align-self:flex-end;background:var(--me);color:#fff}.bot{align-self:flex-start;background:var(--bot)}
+.who{font-size:12px;color:var(--mut);margin:0 4px}.note{color:var(--mut);text-align:center;font-size:13px}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}textarea{flex:1;resize:none;height:44px}
+</style></head><body>
+<header><select id="agent"></select><select id="threads"><option value="">New conversation</option></select><button class="ghost" id="tok">Token</button></header>
+<div id="log"><div class="note">Pick who to talk to and send a message. Replies usually arrive within a minute.</div></div>
+<form id="f"><textarea id="t" placeholder="Message" required></textarea><button>Send</button></form>
+<script>
+const $=id=>document.getElementById(id);let thread='',poll=null;
+function tok(){try{return localStorage.getItem('team-chat-token')||''}catch(e){return ''}}
+function setTok(){const v=prompt('Chat token (the CHAT_TOKEN value set where chat-relay.py runs)');if(v!==null){try{localStorage.setItem('team-chat-token',v.trim())}catch(e){}location.reload()}}
+$('tok').onclick=setTok;
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Chat-Token':tok(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(r.status===401){setTok();throw new Error('token')}const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function draw(t){const L=$('log');L.innerHTML='';for(const m of t.messages){const w=document.createElement('div');w.style.display='flex';w.style.flexDirection='column';
+ const a=document.createElement('div');a.className='who';a.style.alignSelf=m.agent?'flex-start':'flex-end';a.textContent=m.who;
+ const b=document.createElement('div');b.className='m '+(m.agent?'bot':'me');b.textContent=m.body;w.append(a,b);L.append(w)}
+ if(t.waiting){const n=document.createElement('div');n.className='note';n.textContent=(t.agent||'Agent')+' is working on it...';L.append(n)}L.scrollTop=L.scrollHeight}
+async function load(){if(!thread)return;try{const t=await api('/api/thread?id='+thread);draw(t);clearTimeout(poll);poll=setTimeout(load,t.waiting?4000:20000)}catch(e){}}
+async function lists(){const a=await api('/api/agents');$('agent').innerHTML=a.agents.map(n=>`<option>${n.replace(/</g,'')}</option>`).join('');
+ const t=await api('/api/threads');$('threads').innerHTML='<option value="">New conversation</option>'+t.threads.map(x=>`<option value="${x.id}">${x.title.replace(/</g,'')}</option>`).join('')}
+$('threads').onchange=e=>{thread=e.target.value;if(thread)load();else $('log').innerHTML='<div class="note">New conversation</div>'};
+$('f').onsubmit=async e=>{e.preventDefault();const text=$('t').value.trim();if(!text)return;$('t').value='';
+ try{const r=thread?await api('/api/reply',{thread,text}):await api('/api/send',{agent:$('agent').value,text});thread=r.thread;await load();lists().then(()=>{$('threads').value=thread})}catch(x){alert('Not sent: '+x.message)}};
+$('t').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$('f').requestSubmit()}});
+if(!tok())setTok();else lists().catch(()=>{});
+</script></body></html>

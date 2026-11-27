@@ -1,0 +1,48 @@
+{
+  "_comment": "Copy to config.json and fill in. No secrets here: keys and tokens come from environment variables (see .env.example).",
+  "paperclip": {
+    "url": "http://127.0.0.1:3100",
+    "company_name": "Example Co",
+    "container": "paperclip-1",
+    "instance_path": "/paperclip/instances/default"
+  },
+  "agents": {
+    "it_manager": "IT Manager",
+    "researcher": "Researcher",
+    "automation_tracker": "Automation Tracker",
+    "backup_auditor": "Backup Auditor",
+    "storage_keeper": "Storage Keeper"
+  },
+  "hosts": [
+    {
+      "name": "app-server",
+      "ssh": "app-server",
+      "role": "Linux Docker host",
+      "checks": {
+        "uptime": "uptime",
+        "memory": "free -h",
+        "disk": "df -h -x tmpfs -x devtmpfs",
+        "docker containers": "docker ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}'"
+      }
+    },
+    {
+      "name": "vm-host",
+      "ssh": "vm-host",
+      "role": "Proxmox hypervisor",
+      "optional": true,
+      "checks": {
+        "uptime": "uptime",
+        "memory": "free -h",
+        "disk": "df -h -x tmpfs -x devtmpfs"
+      }
+    }
+  ],
+  "proxmox": {
+    "url": "https://192.0.2.60:8006/api2/json",
+    "node": "vm-host"
+  },
+  "windows_task_pattern": "^(Team|Backup|Paperclip|Sync)",
+  "versions_ssh_host": "app-server",
+  "status_json_on_host": "/opt/status-board/status.json",
+  "timezone": "America/Chicago"
+}

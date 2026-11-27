@@ -1,0 +1,21 @@
+# Local overrides for Paperclip, kept outside the cloned source so a git pull never loses them.
+# Uses the image built by: .\paperclip.ps1 build
+# Binds the UI to this machine only and turns telemetry off. Secrets come from .env (never committed).
+services:
+  paperclip:
+    image: paperclip-local
+    pull_policy: never
+    # Rootless Podman has no pids cgroup controller, so the upstream pids_limit cannot be applied.
+    pids_limit: !reset null
+    # A Windows bind mount cannot hold Linux file ownership, which Paperclip checks for its secrets directory.
+    # A named volume inside the VM works. Data survives restarts; removing the volume resets everything.
+    volumes: !override
+      - paperclip-data:/paperclip
+    ports: !override
+      - "127.0.0.1:3100:3100"
+    environment:
+      PAPERCLIP_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+
+volumes:
+  paperclip-data:

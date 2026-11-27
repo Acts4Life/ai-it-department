@@ -1,0 +1,16 @@
+[Unit]
+Description=AI IT department daily health report
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=appuser
+WorkingDirectory=/opt/ai-it-department/daily-report
+# codex and claude are usually installed under the user's npm prefix
+Environment=PATH=/home/appuser/.npm-global/bin:/home/appuser/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/home/appuser
+# NTFY_*, TELEGRAM_* and PROXMOX_* live here, readable only by appuser
+EnvironmentFile=/home/appuser/.config/ai-it-department.env
+ExecStart=/usr/bin/pwsh -NoProfile -File /opt/ai-it-department/daily-report/run-daily.ps1
+TimeoutStartSec=20min
